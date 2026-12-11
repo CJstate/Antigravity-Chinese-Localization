@@ -37,6 +37,32 @@ function compareVersions(v1, v2) {
     const nums = core.split('.').map((n) => parseInt(n, 10) || 0);
     return { nums, prerelease };
   };
+  const comparePrerelease = (a, b) => {
+    const left = a.split('.');
+    const right = b.split('.');
+    const len = Math.max(left.length, right.length);
+    for (let i = 0; i < len; i++) {
+      const x = left[i];
+      const y = right[i];
+      if (x === undefined) return -1;
+      if (y === undefined) return 1;
+      if (x === y) continue;
+      const xNum = /^\d+$/.test(x);
+      const yNum = /^\d+$/.test(y);
+      if (xNum && yNum) {
+        const xn = Number(x);
+        const yn = Number(y);
+        if (xn > yn) return 1;
+        if (xn < yn) return -1;
+      } else if (xNum !== yNum) {
+        return xNum ? -1 : 1;
+      } else {
+        return x > y ? 1 : -1;
+      }
+    }
+    return 0;
+  };
+
   const p1 = parse(v1);
   const p2 = parse(v2);
   const maxLen = Math.max(p1.nums.length, p2.nums.length);
@@ -48,8 +74,9 @@ function compareVersions(v1, v2) {
   }
   if (!p1.prerelease && p2.prerelease) return 1;
   if (p1.prerelease && !p2.prerelease) return -1;
-  if (p1.prerelease && p2.prerelease && p1.prerelease !== p2.prerelease) {
-    return p1.prerelease > p2.prerelease ? 1 : -1;
+  if (p1.prerelease && p2.prerelease) {
+    const order = comparePrerelease(p1.prerelease, p2.prerelease);
+    if (order !== 0) return order;
   }
   return 0;
 }

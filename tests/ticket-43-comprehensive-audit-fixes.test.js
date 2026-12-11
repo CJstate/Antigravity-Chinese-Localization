@@ -90,6 +90,7 @@ function buildMinimalAsar(pkgObj, preloadContent = '"use strict";\n') {
   check('CSRF_TOKEN 为 48 位随机十六进制字符串', /^[0-9a-f]{48}$/.test(localizerApp.CSRF_TOKEN), true);
   check('compareVersions 预发布号排序: 2.33.0-beta.1 < 2.33.0', localizerApp.compareVersions('2.33.0-beta.1', '2.33.0'), -1);
   check('compareVersions 补丁追踪号排序: 2.32.2.1 > 2.32.2', localizerApp.compareVersions('2.32.2.1', '2.32.2'), 1);
+  check('compareVersions 预发布数字标识按数值排序: 2.40.0-beta.10 > 2.40.0-beta.2', localizerApp.compareVersions('2.40.0-beta.10', '2.40.0-beta.2'), 1);
   check('getHostUsername 不再返回私人硬编码账号', !['11215', 'ranger'].includes(localizerApp.getHostUsername()), true);
 
   let traversalBlocked = false;
